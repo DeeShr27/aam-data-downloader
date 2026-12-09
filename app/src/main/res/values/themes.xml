@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.AAMRTIExporter" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#1E3A5F</item>
+        <item name="colorPrimaryVariant">#142842</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#0D9488</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+    </style>
+</resources>
