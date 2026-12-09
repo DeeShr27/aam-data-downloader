@@ -79,7 +79,13 @@
           var label = entry[0];
           var group = entry[1];
           group.rows.sort(function (a, b) { return a.dateObj - b.dateObj; });
-          return { label: label, sheetName: label.slice(0, 31), rows: group.rows };
+          var totalVal = group.rows.reduce(function (sum, r) { return sum + r.opdAttendance; }, 0);
+          return {
+            label: label,
+            sheetName: label.slice(0, 31),
+            rows: group.rows,
+            totalVal: totalVal
+          };
         });
 
       function loadXLSX() {
@@ -97,8 +103,9 @@
 
       if (XLSX) {
         var wb = XLSX.utils.book_new();
+        wb.Workbook = { CalcPr: { fullCalcOnLoad: true } };
 
-        // 1. Front Page: Monthly Summary (blank institute identifiers for sharing)
+        // 1. Front Page: Monthly Summary (writes both formula 'f' and cached value 'v')
         var summaryData = [
           [],
           ['Facility Name: ', '', 'Data from: HMIS, AAM Portal, Offline Records'],
@@ -115,7 +122,11 @@
           var lastRow = m.rows.length + 1;
           summaryData.push([
             m.label,
-            { t: 'n', f: "SUM('" + m.sheetName + "'!B2:B" + lastRow + ")" }
+            {
+              t: 'n',
+              v: m.totalVal,
+              f: "SUM('" + m.sheetName + "'!B2:B" + lastRow + ")"
+            }
           ]);
         });
 
@@ -159,7 +170,7 @@
         sortedMonths.forEach(function (m) {
           var n = m.rows.length;
           xml += '<Row><Cell><Data ss:Type="String">' + esc(m.label) + '</Data></Cell>' +
-            '<Cell ss:Formula="=SUM(\'' + esc(m.sheetName) + '\'!R2C2:R' + (n + 1) + 'C2)"><Data ss:Type="Number">0</Data></Cell></Row>';
+            '<Cell ss:Formula="=SUM(\'' + esc(m.sheetName) + '\'!R2C2:R' + (n + 1) + 'C2)"><Data ss:Type="Number">' + m.totalVal + '</Data></Cell></Row>';
         });
         xml += '</Table></Worksheet>';
 
